@@ -1,0 +1,17 @@
+$ python3 -m unittest test_emotion_detection.py -v
+
+test_anger (test_emotion_detection.TestEmotionDetector.test_anger)
+Anger is the dominant emotion for an angry statement. ... ok
+test_disgust (test_emotion_detection.TestEmotionDetector.test_disgust)
+Disgust is the dominant emotion for a disgusted statement. ... ok
+test_fear (test_emotion_detection.TestEmotionDetector.test_fear)
+Fear is the dominant emotion for a fearful statement. ... ok
+test_joy (test_emotion_detection.TestEmotionDetector.test_joy)
+Joy is the dominant emotion for a glad statement. ... ok
+test_sadness (test_emotion_detection.TestEmotionDetector.test_sadness)
+Sadness is the dominant emotion for a sad statement. ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.080s
+
+OK

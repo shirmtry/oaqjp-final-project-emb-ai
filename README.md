@@ -1,4 +1,6 @@
-# Emotion Detector
+# Final project
+
+## Emotion Detector
 
 Emotion Detector is an AI-based web application that analyzes a piece of text and identifies the emotion it expresses using the Watson NLP library.
 
