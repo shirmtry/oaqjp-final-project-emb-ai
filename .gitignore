@@ -127,3 +127,8 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+
+/target/
+/web/target/
+/build-web
+/build-web.exe
