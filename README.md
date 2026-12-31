@@ -1,45 +1,28 @@
-# Final project
+# Emotion Detector
 
-## Emotion Detector
+Run `cargo run --locked`, then visit `http://localhost:5000/`. Enter an English sentence and select **Run Sentiment Analysis** to see anger, disgust, fear, joy, sadness and the strongest emotion. Use `HOST=127.0.0.1` to listen on the loopback interface only. The default is `0.0.0.0` and `PORT` defaults to 5000.
 
-Emotion Detector is an AI-based web application that analyzes a piece of text and identifies the emotion it expresses using the Watson NLP library.
+The Rust server sends the supplied sentence to the Watson NLP EmotionPredict service using the original model header. Set `WATSON_EMOTION_URL` to override the Skills Network lab URL. The lab endpoint may only be reachable inside the course environment. Avoid entering sensitive text. The browser sends the text to the server in the query string and the server forwards it to the configured service.
 
-The application detects five emotions: anger, disgust, fear, joy and sadness, and reports the dominant emotion together with the score of every emotion.
+## Interfaces
 
-## Project structure
+- `GET /emotionDetector?textToAnalyze=I%20am%20glad` returns an HTML fragment. Empty input or a Watson 400 gives the original invalid-text message. Unavailable or malformed upstream responses return 502.
+- `cargo run --locked -- --json` reads UTF-8 text from standard input and prints a JSON object. Invalid text has six null fields.
+- Rust callers can use `emotion_detector::emotion_detector` or reuse a `Detector` across requests. The original Python import and `python server.py` forward to Rust for compatibility.
 
-```
-emotion-detector/
-├── EmotionDetection/
-│   ├── __init__.py
-│   └── emotion_detection.py
-├── templates/
-│   └── index.html
-├── static/
-│   └── mywebscript.js
-├── server.py
-└── test_emotion_detection.py
-```
+## Tests and browser build
 
-## How it works
+Run `cargo test --locked` for the score and HTTP tests. They use local HTTP servers, including a Watson fixture covering the five original sentences, malformed replies and encoded text. They do not require an external service or verify the model's accuracy. The original Python unit tests still exercise the configured service.
 
-- `emotion_detection.py` sends the input text to the Watson NLP `EmotionPredict` service and formats the response as a dictionary: `anger`, `disgust`, `fear`, `joy`, `sadness` and `dominant_emotion`.
-- `EmotionDetection/__init__.py` exposes the module as a package.
-- `test_emotion_detection.py` contains unit tests for all five emotions.
-- `server.py` deploys the application with Flask and renders the web interface.
-- Invalid or blank text is answered with the message `Invalid text! Please try again!`.
+The web form is implemented in `web/src/lib.rs`. The generated `static/mywebscript.js` is embedded by the server at compile time. Rebuild it before recompiling the server after a browser change.
 
-## Running the application
+Rebuild the browser assets from the repository root with stable Rust. The checked-in output runs directly in a browser and includes its own WebAssembly module.
 
-```bash
-pip install flask requests
-python server.py
-```
+    rustup target add wasm32-unknown-unknown
+    cargo install wasm-bindgen-cli --version 0.2.132 --locked
+    rustc --edition=2021 build-web.rs -o build-web
+    ./build-web
 
-Then open `http://localhost:5000` in a browser, enter a sentence and select **Run Sentiment Analysis**.
+On Windows use `-o build-web.exe` and run `.\build-web.exe`. The generated loader contains only the WebAssembly module and the bindings provided by wasm-bindgen.
 
-## Running the unit tests
-
-```bash
-python -m unittest test_emotion_detection.py
-```
+The numbered files are preserved snapshots of the original course submissions.

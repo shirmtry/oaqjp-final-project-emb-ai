@@ -1,41 +1,14 @@
-"""Emotion detection application using the Watson NLP library."""
-
-import os
-
-import requests
-
-WATSON_URL = os.environ.get(
-    "WATSON_EMOTION_URL",
-    "https://sn-watson-emotion.labs.skills.network/v1/watson.runtime.nlp.v1/"
-    "NlpService/EmotionPredict",
-)
-HEADERS = {"grpc-metadata-mm-model-id": "emotion_aggregated-workflow_lang_en_stock"}
+"""Use the existing Python import path with the Rust detector."""
+import json
+from pathlib import Path
+import subprocess
 
 
 def emotion_detector(text_to_analyze):
-    """Analyze the given text and return a dictionary with the emotion scores."""
-    payload = {"raw_document": {"text": text_to_analyze}}
-    response = requests.post(WATSON_URL, headers=HEADERS, json=payload, timeout=10)
-
-    if response.status_code == 400:
-        return {
-            "anger": None,
-            "disgust": None,
-            "fear": None,
-            "joy": None,
-            "sadness": None,
-            "dominant_emotion": None,
-        }
-
-    emotion_scores = response.json()["emotionPredictions"][0]["emotion"]
-    formatted_response = {
-        "anger": emotion_scores["anger"],
-        "disgust": emotion_scores["disgust"],
-        "fear": emotion_scores["fear"],
-        "joy": emotion_scores["joy"],
-        "sadness": emotion_scores["sadness"],
-    }
-    formatted_response["dominant_emotion"] = max(
-        formatted_response, key=formatted_response.get
+    """Return the five Watson scores and dominant emotion as a dictionary."""
+    manifest = Path(__file__).resolve().parents[1] / "Cargo.toml"
+    raw = subprocess.check_output(
+        ["cargo", "run", "--locked", "--quiet", "--manifest-path", str(manifest), "--", "--json"],
+        input=(text_to_analyze or "").encode("utf-8"),
     )
-    return formatted_response
+    return json.loads(raw)
